@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ارائه پروژه — تقسیم‌بندی MRI قلبی</title>
+  <style>
+    :root {
+      --bg: #080f1a;
+      --surface: #101a2c;
+      --surface-2: #162238;
+      --border: #243352;
+      --text: #edf2fb;
+      --muted: #93a4c3;
+      --accent: #5b8cff;
+      --accent-2: #2fd4ae;
+      --accent-3: #f0a500;
+      --danger: #ff6b7a;
+      --radius: 18px;
+      --shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
+      background: radial-gradient(ellipse at 80% 0%, #1a2d52 0%, var(--bg) 50%);
+      color: var(--text);
+      line-height: 1.85;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 260px 1fr;
+      min-height: 100vh;
+    }
+
+    nav {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      padding: 28px 18px;
+      border-left: 1px solid var(--border);
+      background: rgba(8, 15, 26, 0.92);
+      backdrop-filter: blur(8px);
+      overflow-y: auto;
+    }
+
+    nav h2 {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 16px;
+      font-weight: 600;
+    }
+
+    nav a {
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+      padding: 9px 12px;
+      border-radius: 10px;
+      margin-bottom: 4px;
+      font-size: 0.9rem;
+      transition: background 0.2s;
+    }
+
+    nav a:hover, nav a.active { background: rgba(91, 140, 255, 0.15); color: #fff; }
+
+    .nav-links { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border); }
+    .nav-links a { color: var(--accent-2); font-size: 0.85rem; }
+
+    main { padding: 36px 40px 80px; max-width: 980px; }
+
+    .hero {
+      background: linear-gradient(135deg, rgba(91,140,255,0.18), rgba(47,212,174,0.08));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 40px 36px;
+      margin-bottom: 36px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero .badge {
+      display: inline-block;
+      background: rgba(47, 212, 174, 0.15);
+      color: var(--accent-2);
+      border: 1px solid rgba(47, 212, 174, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-size: 2rem;
+      font-weight: 800;
+      line-height: 1.4;
+      margin-bottom: 12px;
+    }
+
+    .hero p { color: var(--muted); font-size: 1.05rem; max-width: 720px; }
+
+    section {
+      margin-bottom: 40px;
+      scroll-margin-top: 24px;
+    }
+
+    section h2 {
+      font-size: 1.45rem;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid rgba(91, 140, 255, 0.35);
+    }
+
+    section h3 {
+      font-size: 1.1rem;
+      margin: 20px 0 10px;
+      color: var(--accent-2);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      margin-bottom: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .card p, .card li { color: #c8d4ea; }
+
+    ul { padding-right: 22px; }
+    li { margin-bottom: 8px; }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      nav { position: relative; height: auto; border-left: none; border-bottom: 1px solid var(--border); }
+      main { padding: 24px 18px 60px; }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .phase {
+      border-right: 4px solid var(--accent);
+      padding-right: 16px;
+    }
+
+    .phase-num {
+      font-size: 0.75rem;
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin: 16px 0;
+    }
+
+    .flow-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      text-align: center;
+      min-width: 110px;
+    }
+
+    .flow-arrow { color: var(--muted); font-size: 1.2rem; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+      margin-top: 10px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 10px 12px;
+      text-align: right;
+    }
+
+    th { background: var(--surface-2); color: var(--muted); font-weight: 600; }
+
+    code, .file {
+      font-family: Consolas, "Courier New", monospace;
+      background: rgba(0, 0, 0, 0.35);
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 0.86rem;
+      color: #a8d4ff;
+      direction: ltr;
+      display: inline-block;
+    }
+
+    .formula {
+      background: rgba(240, 165, 0, 0.08);
+      border: 1px solid rgba(240, 165, 0, 0.25);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin: 12px 0;
+      font-family: Consolas, monospace;
+      direction: ltr;
+      text-align: center;
+      color: #ffd88a;
+    }
+
+    .highlight { color: var(--accent-2); font-weight: 600; }
+    .warn { color: var(--danger); }
+
+    .module-card h4 {
+      font-size: 1rem;
+      margin-bottom: 6px;
+      color: #fff;
+    }
+
+    .module-card .file { margin-bottom: 8px; }
+
+    .cite {
+      font-size: 0.88rem;
+      color: var(--muted);
+      border-right: 3px solid var(--accent-3);
+      padding-right: 14px;
+      margin-top: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="layout">
+    <nav>
+      <h2>فهرست ارائه</h2>
+      <a href="#intro">معرفی پروژه</a>
+      <a href="#article">مقاله مرجع</a>
+      <a href="#goal">هدف برنامه</a>
+      <a href="#phases">معماری ۵ فازی</a>
+      <a href="#pipeline">جریان داده</a>
+      <a href="#modules">ماژول‌های کد</a>
+      <a href="#unet">منطق U-Net</a>
+      <a href="#training">آموزش و ارزیابی</a>
+      <a href="#clinical">شاخص‌های بالینی</a>
+      <a href="#api">API و داشبورد</a>
+      <a href="#structure">ساختار پوشه‌ها</a>
+      <div class="nav-links">
+        <a href="/">داشبورد اجرا</a>
+        <a href="/static/اموزش-نصب.html" style="display:none">نصب</a>
+      </div>
+    </nav>
+
+    <main>
+      <div class="hero" id="intro">
+        <span class="badge">ارائه فنی پروژه</span>
+        <h1>تقسیم‌بندی MRI قلبی با هوش مصنوعی</h1>
+        <p>
+          سیستم ما تصاویر سه‌بعدی MRI قلب (فرمت NIfTI) را می‌خواند، با شبکه U-Net نواحی قلب را شناسایی می‌کند
+          و شاخص‌های بالینی مثل حجم بطن و کسر تخلیه (EF) را استخراج می‌کند — بر پایه دیتاست ACDC و ایده‌های مقالات مرجع حوزه segmentation.
+        </p>
+      </div>
+
+      <section id="article">
+        <h2>مقاله مرجع چه می‌گوید؟</h2>
+        <div class="card">
+          <p>
+            فایل <span class="file">article.pdf</span> در این پروژه، مرور مقاله زیر است:
+          </p>
+          <p class="cite">
+            <strong>Kwan et al., 2021</strong> — «Artificial Intelligence in Computer Vision: Cardiac MRI and Multimodality Imaging Segmentation»
+            <br />مجله: Current Cardiovascular Risk Reports
+          </p>
+          <h3>خلاصه محتوای مقاله</h3>
+          <ul>
+            <li>در تصویربرداری پزشکی، <span class="highlight">Segmentation</span> یعنی تفکیک دقیق اندام‌ها و بافت‌ها از تصویر (مثلاً جدا کردن بطن چپ از پس‌زمینه).</li>
+            <li><span class="highlight">U-Net</span> پرکاربردترین معماری در مقالات بررسی‌شده است (حدود ۳۷٪ موارد).</li>
+            <li><span class="highlight">MRI قلبی</span> رایج‌ترین مودالیته در این حوزه است.</li>
+            <li>دیتاست <span class="highlight">ACDC</span> (Automated Cardiac Diagnosis Challenge) پراستفاده‌ترین دیتاست عمومی برای MRI قلب است.</li>
+            <li>هدف نهایی فقط رسم مرز نیست؛ باید به <span class="highlight">شاخص‌های بالینی</span> مثل حجم بطن، ضخامت دیواره و EF برسیم.</li>
+          </ul>
+          <h3>ارتباط مقاله با برنامه ما</h3>
+          <p>
+            این پروژه دقیقاً همان مسیر مقاله را پیاده می‌کند: Segmentation با U-Net روی ACDC، سپس تبدیل ماسک‌ها به اعداد قابل‌فهم برای پزشک (حجم، EF).
+          </p>
+        </div>
+      </section>
+
+      <section id="goal">
+        <h2>برنامه ما دقیقاً چه کار می‌کند؟</h2>
+        <div class="grid-2">
+          <div class="card">
+            <h3>ورودی</h3>
+            <ul>
+              <li>فایل‌های <span class="file">.nii.gz</span> از دیتاست ACDC در <span class="file">database/training/</span></li>
+              <li>هر بیمار: فریم ED (انبساط) و ES (انقباض) + ماسک Ground Truth</li>
+              <li>تصاویر سه‌بعدی؛ ما هر <span class="highlight">اسلایس ۲D</span> را جدا پردازش می‌کنیم</li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>خروجی</h3>
+            <ul>
+              <li>ماسک ۴ کلاسه: پس‌زمینه، بطن راست، دیواره، بطن چپ</li>
+              <li>تصویر رنگی Overlay روی MRI</li>
+              <li>حجم LV/RV، کسر تخلیه (EF)، ضخامت دیواره (MWT)</li>
+              <li>امتیاز Dice برای سنجش دقت مدل</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <section id="phases">
+        <h2>معماری ۵ فازی پروژه</h2>
+        <div class="grid-2">
+          <div class="card phase">
+            <div class="phase-num">فاز ۱</div>
+            <h3>خط لوله داده</h3>
+            <p>خواندن NIfTI، نرمال‌سازی شدت، Augmentation، تقسیم Train/Val/Test در سطح بیمار.</p>
+            <span class="file">src/dataset.py</span>
+          </div>
+          <div class="card phase">
+            <div class="phase-num">فاز ۲</div>
+            <h3>معماری U-Net</h3>
+            <p>شبکه Encoder-Decoder با Skip Connection؛ ورودی ۱ کانال، خروجی ۴ کلاس.</p>
+            <span class="file">src/model.py</span> · <span class="file">src/losses.py</span>
+          </div>
+          <div class="card phase">
+            <div class="phase-num">فاز ۳</div>
+            <h3>آموزش و اعتبارسنجی</h3>
+            <p>حلقه آموزش، Early Stopping، ذخیره Checkpoint، گزارش ارزیابی.</p>
+            <span class="file">src/train.py</span> · <span class="file">src/evaluate.py</span>
+          </div>
+          <div class="card phase">
+            <div class="phase-num">فاز ۴</div>
+            <h3>تحلیل بالینی</h3>
+            <p>محاسبه حجم، EF و MWT از ماسک‌های پیش‌بینی‌شده.</p>
+            <span class="file">src/metrics.py</span> · <span class="file">src/inference.py</span>
+          </div>
+        </div>
+        <div class="card phase" style="margin-top:16px">
+          <div class="phase-num">فاز ۵</div>
+          <h3>استقرار و سرویس</h3>
+          <p>API با FastAPI، داشبورد وب برای آپلود و نمایش نتایج، پشتیبانی Docker.</p>
+          <span class="file">api/main.py</span> · <span class="file">api/static/index.html</span>
+        </div>
+      </section>
+
+      <section id="pipeline">
+        <h2>جریان داده — از فایل خام تا آمار پزشکی</h2>
+        <div class="card">
+          <div class="flow">
+            <div class="flow-box">فایل NIfTI<br/><small>database/training</small></div>
+            <span class="flow-arrow">←</span>
+            <div class="flow-box">استخراج اسلایس 2D<br/><small>dataset.py</small></div>
+            <span class="flow-arrow">←</span>
+            <div class="flow-box">نرمال‌سازی + Augment</div>
+            <span class="flow-arrow">←</span>
+            <div class="flow-box">U-Net<br/><small>model.py</small></div>
+            <span class="flow-arrow">←</span>
+            <div class="flow-box">ماسک ۴ کلاسه</div>
+            <span class="flow-arrow">←</span>
+            <div class="flow-box">حجم / EF / Dice<br/><small>metrics.py</small></div>
+          </div>
+          <h3>منطق تقسیم داده</h3>
+          <p>
+            تقسیم Train/Validation/Test روی <span class="highlight">سطح بیمار</span> انجام می‌شود (نه اسلایس) تا داده یک بیمار همزمان در آموزش و تست نباشد و مدل «حفظی» نشود.
+            نسبت پیش‌فرض: ۸۰٪ / ۱۰٪ / ۱۰٪.
+          </p>
+          <h3>نرمال‌سازی تصویر</h3>
+          <p>
+            MRI دستگاه‌های مختلف کنتراست متفاوت دارد. ابتدا صدک ۱ تا ۹۹ محاسبه می‌شود، سپس شدت روشنایی به بازه [۰, ۱] نگاشت می‌شود.
+          </p>
+        </div>
+      </section>
+
+      <section id="modules">
+        <h2>ماژول‌های سورس کد</h2>
+        <div class="grid-2">
+          <div class="card module-card">
+            <h4>بارگذاری داده</h4>
+            <span class="file">src/dataset.py</span>
+            <p>پارس Info.cfg، خواندن nii.gz با nibabel، ساخت DataLoader و Augmentation (چرخش، flip، zoom).</p>
+          </div>
+          <div class="card module-card">
+            <h4>شبکه عصبی</h4>
+            <span class="file">src/model.py</span>
+            <p>U-Net دوبعدی: ۴ لایه Encoder، Bottleneck، ۴ لایه Decoder با اتصال میان‌رده‌ای (Skip).</p>
+          </div>
+          <div class="card module-card">
+            <h4>تابع خطا</h4>
+            <span class="file">src/losses.py</span>
+            <p>ترکیب Cross-Entropy و Dice Loss — CE برای پیکسل‌ها، Dice برای همپوشانی ناحیه‌ای (مناسب پزشکی).</p>
+          </div>
+          <div class="card module-card">
+            <h4>متریک‌ها</h4>
+            <span class="file">src/metrics.py</span>
+            <p>Dice Score، حجم حجمی از voxel spacing، EF و تخمین ضخامت دیواره myocardium.</p>
+          </div>
+          <div class="card module-card">
+            <h4>آموزش</h4>
+            <span class="file">src/train.py</span>
+            <p>Adam + ReduceLROnPlateau، Early Stopping، ذخیره best_model.pt و لاگ CSV.</p>
+          </div>
+          <div class="card module-card">
+            <h4>استنتاج</h4>
+            <span class="file">src/inference.py</span>
+            <p>پردازش حجم کامل، ساخت Overlay رنگی، خروجی JSON و تصویر Base64 برای API.</p>
+          </div>
+          <div class="card module-card">
+            <h4>پیکربندی</h4>
+            <span class="file">configs/config.yaml</span>
+            <p>مسیر دیتاست، اندازه تصویر، batch size، learning rate، تعداد epoch و مسیر checkpoint.</p>
+          </div>
+          <div class="card module-card">
+            <h4>API</h4>
+            <span class="file">api/main.py</span>
+            <p>endpoint آپلود فایل، health check، سرو فایل‌های استاتیک داشبورد.</p>
+          </div>
+        </div>
+      </section>
+
+      <section id="unet">
+        <h2>منطق U-Net — مغز سیستم</h2>
+        <div class="card">
+          <h3>چرا U-Net؟</h3>
+          <p>
+            شکل U: نیمه Encoder با MaxPool ابعاد را کم و ویژگی‌های سطح‌بالا می‌گیرد؛ نیمه Decoder با Upsample ابعاد را برمی‌گرداند.
+            <span class="highlight">Skip Connection</span> جزئیات مرزی را از Encoder به Decoder می‌رساند — برای مرزبندی دقیق قلب حیاتی است.
+          </p>
+          <table>
+            <thead>
+              <tr><th>بخش</th><th>ورودی / خروجی</th><th>توضیح</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>ورودی</td><td>[B, 1, 256, 256]</td><td>یک کانال خاکستری — اسلایس MRI</td></tr>
+              <tr><td>خروجی</td><td>[B, 4, 256, 256]</td><td>Logits چهار کلاس</td></tr>
+              <tr><td>کلاس ۰</td><td>Background</td><td>پس‌زمینه</td></tr>
+              <tr><td>کلاس ۱</td><td>RV</td><td>بطن راست</td></tr>
+              <tr><td>کلاس ۲</td><td>Myocardium</td><td>دیواره قلب</td></tr>
+              <tr><td>کلاس ۳</td><td>LV</td><td>بطن چپ</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="training">
+        <h2>آموزش و ارزیابی — چطور مدل یاد می‌گیرد؟</h2>
+        <div class="card">
+          <ol style="padding-right: 22px;">
+            <li>یک Batch از اسلایس‌ها وارد مدل می‌شود.</li>
+            <li>مدل پیش‌بینی می‌کند؛ خروجی با ماسک پزشک (Ground Truth) مقایسه می‌شود.</li>
+            <li>Loss ترکیبی محاسبه و با Backpropagation وزن‌ها به‌روز می‌شوند.</li>
+            <li>پس از هر Epoch، روی Validation مجموعه Dice محاسبه می‌شود.</li>
+            <li>اگر Dice بهتر شد → <span class="file">checkpoints/best_model.pt</span> ذخیره می‌شود.</li>
+            <li>اگر ۱۵ epoch بدون بهبود → Early Stopping.</li>
+          </ol>
+          <h3>تابع خطا</h3>
+          <div class="formula">Loss = 0.5 × CrossEntropy + 0.5 × DiceLoss</div>
+          <h3>معیار ارزیابی</h3>
+          <p>
+            <span class="highlight">Dice Score</span> میزان همپوشانی پیش‌بینی و واقعیت را می‌سنجد (۰ تا ۱؛ هرچه بالاتر بهتر).
+            برای هر کلاس و میانگین foreground (RV + Myo + LV) گزارش می‌شود.
+          </p>
+        </div>
+      </section>
+
+      <section id="clinical">
+        <h2>شاخص‌های بالینی — فراتر از رنگ‌آمیزی</h2>
+        <div class="card">
+          <p>پس از Segmentation، <span class="file">metrics.py</span> و <span class="file">inference.py</span> این مقادیر را استخراج می‌کنند:</p>
+          <table>
+            <thead>
+              <tr><th>شاخص</th><th>معنی</th><th>کاربرد</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>LV EDV / ESV</td><td>حجم بطن چپ در انبساط و انقباض</td><td>عملکرد پمپاژ قلب</td></tr>
+              <tr><td>EF</td><td>کسر تخلیه</td><td>تشخیص نارسایی قلبی</td></tr>
+              <tr><td>RV Volume</td><td>حجم بطن راست</td><td>ارزیابی سمت راست قلب</td></tr>
+              <tr><td>MWT</td><td>ضخامت دیواره میوکارد</td><td>بیماری‌های ساختاری</td></tr>
+            </tbody>
+          </table>
+          <h3>فرمول‌ها</h3>
+          <div class="formula">Volume (mL) = تعداد وکسل × spacing_x × spacing_y × spacing_z / 1000</div>
+          <div class="formula">EF (%) = (LV_EDV − LV_ESV) / LV_EDV × 100</div>
+        </div>
+      </section>
+
+      <section id="api">
+        <h2>API و داشبورد وب</h2>
+        <div class="card">
+          <h3>اجرای برنامه</h3>
+          <p>بعد از آموزش مدل، در ترمینال پوشه پروژه:</p>
+          <ul>
+            <li><strong>ویندوز:</strong> <code>.\scripts\run_server.ps1</code></li>
+            <li><strong>لینوکس / مک:</strong> <code>bash scripts/run_server.sh</code></li>
+            <li><strong>همه:</strong> <code>python scripts/run_server.py</code></li>
+          </ul>
+          <p>مرورگر: <span class="highlight">http://localhost:8000</span> — از <code>0.0.0.0</code> در مرورگر استفاده نکنید.</p>
+          <table>
+            <thead>
+              <tr><th>مسیر</th><th>عملکرد</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>GET /</code></td><td>داشبورد آپلود و نمایش نتایج</td></tr>
+              <tr><td><code>GET /presentation</code></td><td>همین صفحه ارائه</td></tr>
+              <tr><td><code>GET /api/health</code></td><td>وضعیت سرویس و بارگذاری مدل</td></tr>
+              <tr><td><code>POST /api/segment</code></td><td>آپلود nii.gz → ماسک + آمار JSON</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:14px">
+            داشبورد (<span class="file">index.html</span>) فایل را با fetch به API می‌فرستد، تصویر Overlay و کارت‌های آماری را نمایش می‌دهد.
+          </p>
+        </div>
+      </section>
+
+      <section id="structure">
+        <h2>ساختار پوشه‌های پروژه</h2>
+        <div class="card">
+          <table>
+            <thead>
+              <tr><th>پوشه / فایل</th><th>نقش</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><span class="file">database/training/</span></td><td>دیتاست ACDC — آموزش (با Ground Truth)</td></tr>
+              <tr><td><span class="file">database/testing/</span></td><td>دیتاست تست (بدون برچسب عمومی)</td></tr>
+              <tr><td><span class="file">src/</span></td><td>هسته ML: dataset, model, train, metrics, inference</td></tr>
+              <tr><td><span class="file">api/</span></td><td>FastAPI + صفحات HTML</td></tr>
+              <tr><td><span class="file">scripts/run_server.py</span></td><td>اجرای داشبورد (پیشنهادی)</td></tr>
+              <tr><td><span class="file">configs/config.yaml</span></td><td>تنظیمات متمرکز</td></tr>
+              <tr><td><span class="file">checkpoints/</span></td><td>وزن مدل آموزش‌دیده</td></tr>
+              <tr><td><span class="file">outputs/</span></td><td>گزارش‌ها و نمونه تصاویر</td></tr>
+              <tr><td><span class="file">article.pdf</span></td><td>مقاله مرجع علمی</td></tr>
+              <tr><td><span class="file">اموزش نصب.pdf</span></td><td>راهنمای نصب فارسی</td></tr>
+              <tr><td><span class="file">ارائه-کد.pdf</span></td><td>ارائه سورس کد و ارتباط با مقاله</td></tr>
+            </tbody>
+          </table>
+          <p style="margin-top:16px" class="warn">
+            نکته: برای آموزش، هر پوشه بیمار در database/training باید فایل‌های .nii.gz تصویر و _gt داشته باشد.
+            بدون این فایل‌ها دیتاست خالی است و train خطا می‌دهد.
+          </p>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const links = document.querySelectorAll("nav a[href^='#']");
+    const sections = [...links].map(a => document.querySelector(a.getAttribute("href")));
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          links.forEach(l => l.classList.remove("active"));
+          const active = document.querySelector(`nav a[href="#${entry.target.id}"]`);
+          if (active) active.classList.add("active");
+        }
+      });
+    }, { threshold: 0.3 });
+
+    sections.forEach(s => s && observer.observe(s));
+  </script>
+</body>
+</html>

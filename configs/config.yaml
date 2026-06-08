@@ -1,0 +1,43 @@
+data:
+  train_dir: database/training
+  test_dir: database/testing
+  image_size: [256, 256]
+  train_ratio: 0.8
+  val_ratio: 0.1
+  test_ratio: 0.1
+  num_workers: 2
+  percentile_low: 1
+  percentile_high: 99
+
+model:
+  in_channels: 1
+  num_classes: 4
+  base_channels: 64
+
+training:
+  batch_size: 16
+  epochs: 30
+  learning_rate: 0.0001
+  weight_decay: 0.00001
+  device: auto
+  early_stopping_patience: 8
+  scheduler_patience: 5
+  scheduler_factor: 0.5
+  loss_ce_weight: 0.5
+  loss_dice_weight: 0.5
+  seed: 42
+
+classes:
+  background: 0
+  rv: 1
+  myocardium: 2
+  lv: 3
+
+paths:
+  checkpoint_dir: checkpoints
+  output_dir: outputs
+  best_model: checkpoints/best_model.pt
+  last_model: checkpoints/last_model.pt
+
+inference:
+  overlay_alpha: 0.45

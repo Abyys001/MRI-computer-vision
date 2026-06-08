@@ -1,0 +1,15 @@
+torch>=2.0
+torchvision
+nibabel
+numpy
+scipy
+pyyaml
+fastapi
+uvicorn[standard]
+python-multipart
+pillow
+matplotlib
+tqdm
+fpdf2
+arabic-reshaper
+python-bidi

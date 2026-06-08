@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>داشبورد تقسیم‌بندی MRI قلبی</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --surface: #121a2b;
+      --surface-2: #1a2438;
+      --border: #2a3650;
+      --text: #e8eef9;
+      --muted: #9aa8c2;
+      --accent: #4f8cff;
+      --accent-2: #36c2a5;
+      --danger: #ff6b6b;
+      --shadow: 0 12px 40px rgba(0, 0, 0, 0.35);
+      --radius: 16px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", Tahoma, "Vazirmatn", sans-serif;
+      background: radial-gradient(circle at top right, #15213a, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 32px 20px 48px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 28px;
+      flex-wrap: wrap;
+    }
+
+    .brand h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      color: var(--muted);
+      margin-top: 4px;
+      font-size: 0.95rem;
+    }
+
+    .brand a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--danger);
+      flex-shrink: 0;
+    }
+
+    .dot.ok { background: var(--accent-2); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: linear-gradient(180deg, var(--surface), var(--surface-2));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.1rem;
+      margin-bottom: 14px;
+    }
+
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      transition: border-color 0.2s, background 0.2s;
+      cursor: pointer;
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    .upload-zone.dragover {
+      border-color: var(--accent);
+      background: rgba(79, 140, 255, 0.08);
+    }
+
+    .upload-zone p { color: var(--muted); margin-top: 8px; }
+
+    .btn {
+      margin-top: 16px;
+      background: linear-gradient(135deg, var(--accent), #3a6fd8);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .stats { grid-template-columns: 1fr; }
+    }
+
+    .stat {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+
+    .stat .label {
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+
+    .stat .value {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-top: 6px;
+      direction: ltr;
+      text-align: right;
+    }
+
+    .images {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 700px) {
+      .images { grid-template-columns: 1fr; }
+    }
+
+    .image-panel {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      min-height: 220px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .image-panel span {
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .image-panel img {
+      width: 100%;
+      border-radius: 8px;
+      object-fit: contain;
+      background: #000;
+      flex: 1;
+      display: none;
+    }
+
+    .image-panel img.visible {
+      display: block;
+    }
+
+    .image-placeholder {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 200px;
+      color: var(--muted);
+      font-size: 0.9rem;
+      border-radius: 8px;
+      background: rgba(0, 0, 0, 0.35);
+      text-align: center;
+      padding: 16px;
+    }
+
+    .image-placeholder.hidden {
+      display: none;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 12px;
+      font-size: 0.92rem;
+    }
+
+    th, td {
+      text-align: right;
+      padding: 10px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th { color: var(--muted); font-weight: 600; }
+
+    td.value-cell {
+      direction: ltr;
+      text-align: left;
+    }
+
+    .error {
+      margin-top: 12px;
+      color: #ffb4b4;
+      background: rgba(255, 107, 107, 0.12);
+      border: 1px solid rgba(255, 107, 107, 0.35);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: none;
+    }
+
+    .legend {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+
+    .legend span::before {
+      content: "";
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .legend .rv::before { background: #dc3c3c; }
+    .legend .myo::before { background: #32c864; }
+    .legend .lv::before { background: #3c78f0; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>تقسیم‌بندی MRI قلبی</h1>
+        <p>استنتاج U-Net روی دیتاست ACDC با آمار بالینی · <a href="/presentation">ارائه فارسی پروژه</a></p>
+      </div>
+      <div class="status-pill" id="apiStatus">
+        <span class="dot" id="statusDot"></span>
+        <span id="statusText">در حال بررسی API...</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card">
+        <h2>آپلود تصویر MRI</h2>
+        <div class="upload-zone" id="dropZone">
+          <strong>فایل .nii.gz را اینجا رها کنید</strong>
+          <p>یا کلیک کنید و فایل را انتخاب کنید</p>
+          <p style="margin-top:10px;font-size:0.85rem">فایل نمونه: <code dir="ltr">sample_mri.nii.gz</code> در پوشه اصلی پروژه</p>
+          <input type="file" id="fileInput" accept=".nii.gz,.nii" hidden />
+        </div>
+        <button class="btn" id="analyzeBtn" disabled>اجرای تقسیم‌بندی</button>
+        <div class="error" id="errorBox"></div>
+        <div class="legend">
+          <span class="rv">بطن راست (RV)</span>
+          <span class="myo">دیواره قلب</span>
+          <span class="lv">بطن چپ (LV)</span>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>خلاصه بالینی</h2>
+        <div class="stats">
+          <div class="stat">
+            <div class="label">حجم بطن چپ</div>
+            <div class="value" id="lvVol">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">حجم بطن راست</div>
+            <div class="value" id="rvVol">—</div>
+          </div>
+          <div class="stat">
+            <div class="label">میانگین Dice</div>
+            <div class="value" id="meanDice">—</div>
+          </div>
+        </div>
+        <table>
+          <thead>
+            <tr><th>شاخص</th><th>مقدار</th></tr>
+          </thead>
+          <tbody id="metricsTable">
+            <tr><td colspan="2" style="color: var(--muted)">برای مشاهده آمار، یک فایل آپلود کنید</td></tr>
+          </tbody>
+        </table>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top: 20px">
+      <h2>نمایش تصویر</h2>
+      <div class="images">
+        <div class="image-panel">
+          <span>MRI + ماسک روی تصویر</span>
+          <div class="image-placeholder" id="overlayPlaceholder">پس از آپلود و اجرای تقسیم‌بندی، تصویر اینجا نمایش داده می‌شود</div>
+          <img id="overlayImg" alt="پیش‌نمایش overlay" />
+        </div>
+        <div class="image-panel">
+          <span>ماسک رنگی</span>
+          <div class="image-placeholder" id="maskPlaceholder">پس از آپلود و اجرای تقسیم‌بندی، ماسک اینجا نمایش داده می‌شود</div>
+          <img id="maskImg" alt="پیش‌نمایش ماسک" />
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const LABELS = {
+      background: "پس‌زمینه",
+      rv: "بطن راست",
+      myocardium: "دیواره قلب",
+      lv: "بطن چپ",
+      lv_volume_ml: "حجم بطن چپ",
+      rv_volume_ml: "حجم بطن راست",
+      lv_edv_ml: "حجم بطن چپ (انبساط)",
+      lv_esv_ml: "حجم بطن چپ (انقباض)",
+      rv_edv_ml: "حجم بطن راست (انبساط)",
+      rv_esv_ml: "حجم بطن راست (انقباض)",
+    };
+
+    const DEVICE_LABELS = {
+      cpu: "پردازنده (CPU)",
+      cuda: "GPU (CUDA)",
+    };
+
+    const dropZone = document.getElementById("dropZone");
+    const fileInput = document.getElementById("fileInput");
+    const analyzeBtn = document.getElementById("analyzeBtn");
+    const errorBox = document.getElementById("errorBox");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const lvVol = document.getElementById("lvVol");
+    const rvVol = document.getElementById("rvVol");
+    const meanDice = document.getElementById("meanDice");
+    const metricsTable = document.getElementById("metricsTable");
+    const overlayImg = document.getElementById("overlayImg");
+    const maskImg = document.getElementById("maskImg");
+    const overlayPlaceholder = document.getElementById("overlayPlaceholder");
+    const maskPlaceholder = document.getElementById("maskPlaceholder");
+
+    const defaultDropText = "فایل .nii.gz را اینجا رها کنید";
+    let selectedFile = null;
+
+    function labelFor(key) {
+      return LABELS[key] || key.replace(/_/g, " ");
+    }
+
+    function deviceLabel(device) {
+      if (!device) return "نامشخص";
+      const lower = String(device).toLowerCase();
+      if (lower.includes("cuda")) return "GPU (CUDA)";
+      if (lower.includes("cpu")) return "پردازنده (CPU)";
+      return device;
+    }
+
+    async function checkHealth() {
+      try {
+        const res = await fetch("/api/health");
+        const data = await res.json();
+        statusDot.classList.add("ok");
+        statusText.textContent = data.model_loaded
+          ? `API آنلاین · مدل بارگذاری شد (${deviceLabel(data.device)})`
+          : "API آنلاین · مدل بارگذاری نشده";
+      } catch (err) {
+        statusText.textContent = "API آفلاین";
+      }
+    }
+
+    function showError(message) {
+      errorBox.style.display = "block";
+      errorBox.textContent = message;
+    }
+
+    function clearError() {
+      errorBox.style.display = "none";
+      errorBox.textContent = "";
+    }
+
+    function setFile(file) {
+      const name = file?.name || "";
+      if (!file || !(name.endsWith(".nii.gz") || name.endsWith(".nii"))) {
+        showError("لطفاً یک فایل .nii یا .nii.gz انتخاب کنید.");
+        return;
+      }
+      selectedFile = file;
+      analyzeBtn.disabled = false;
+      clearError();
+      dropZone.querySelector("strong").textContent = file.name;
+    }
+
+    dropZone.addEventListener("click", () => fileInput.click());
+    fileInput.addEventListener("change", (e) => setFile(e.target.files[0]));
+
+    dropZone.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      dropZone.classList.add("dragover");
+    });
+    dropZone.addEventListener("dragleave", () => dropZone.classList.remove("dragover"));
+    dropZone.addEventListener("drop", (e) => {
+      e.preventDefault();
+      dropZone.classList.remove("dragover");
+      setFile(e.dataTransfer.files[0]);
+    });
+
+    function showPreviewImages(overlayB64, maskB64) {
+      if (overlayB64) {
+        overlayImg.src = `data:image/png;base64,${overlayB64}`;
+        overlayImg.classList.add("visible");
+        overlayPlaceholder.classList.add("hidden");
+      }
+      if (maskB64) {
+        maskImg.src = `data:image/png;base64,${maskB64}`;
+        maskImg.classList.add("visible");
+        maskPlaceholder.classList.add("hidden");
+      }
+    }
+
+    function renderMetrics(data) {
+      const volumes = data.volumes || {};
+      lvVol.textContent = volumes.lv_volume_ml != null ? `${volumes.lv_volume_ml} mL` : "—";
+      rvVol.textContent = volumes.rv_volume_ml != null ? `${volumes.rv_volume_ml} mL` : "—";
+
+      const dice = data.dice_scores || {};
+      const diceValues = Object.values(dice).filter((v) => typeof v === "number");
+      const avgDice = diceValues.length
+        ? (diceValues.reduce((a, b) => a + b, 0) / diceValues.length).toFixed(3)
+        : null;
+      meanDice.textContent = avgDice ?? "—";
+
+      const rows = [];
+      if (data.voxel_spacing) {
+        rows.push([
+          "فاصله وکسل",
+          data.voxel_spacing.map((v) => v.toFixed(2)).join(" × ") + " mm",
+        ]);
+      }
+      if (data.mid_slice_index != null) {
+        rows.push(["شماره اسلایس میانی", data.mid_slice_index]);
+      }
+      for (const [k, v] of Object.entries(volumes)) {
+        rows.push([labelFor(k), `${v} mL`]);
+      }
+      for (const [k, v] of Object.entries(dice)) {
+        rows.push([`Dice — ${labelFor(k)}`, Number(v).toFixed(3)]);
+      }
+
+      metricsTable.innerHTML = rows.length
+        ? rows
+            .map(
+              ([metric, value]) =>
+                `<tr><td>${metric}</td><td class="value-cell">${value}</td></tr>`
+            )
+            .join("")
+        : `<tr><td colspan="2" style="color: var(--muted)">داده‌ای برای نمایش نیست</td></tr>`;
+    }
+
+    analyzeBtn.addEventListener("click", async () => {
+      if (!selectedFile) return;
+      analyzeBtn.disabled = true;
+      analyzeBtn.textContent = "در حال پردازش...";
+      clearError();
+
+      const formData = new FormData();
+      formData.append("file", selectedFile);
+
+      try {
+        const res = await fetch("/api/segment", { method: "POST", body: formData });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.detail || "تقسیم‌بندی ناموفق بود");
+
+        showPreviewImages(data.overlay_png_base64, data.mask_png_base64);
+        renderMetrics(data);
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        analyzeBtn.disabled = false;
+        analyzeBtn.textContent = "اجرای تقسیم‌بندی";
+      }
+    });
+
+    checkHealth();
+  </script>
+</body>
+</html>

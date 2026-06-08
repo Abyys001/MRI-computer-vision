@@ -1,0 +1,12 @@
+services:
+  cardiac-mri-api:
+    build: .
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./database:/app/database:ro
+      - ./outputs:/app/outputs
+      - ./checkpoints:/app/checkpoints
+    environment:
+      - PYTHONPATH=/app
+    restart: unless-stopped
